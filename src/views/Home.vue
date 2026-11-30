@@ -67,4 +67,26 @@ h1 {
   transform: scale(1.01);
 }
 
+.home-btn { 
+  padding: 12px 42px; 
+  border-radius: 14px; 
+  border: 2px solid transparent; 
+  background-color: #f3e6be; 
+  font-size: 16px; 
+  font-weight: 600; 
+  cursor: pointer; 
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1); 
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-btn.active { 
+  background-color: #FFEFC1; 
+  border-color: #f0be33; 
+}
+
+.home-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
 </style>
