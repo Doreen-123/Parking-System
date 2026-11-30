@@ -1,14 +1,327 @@
 <script setup>
-// 這裡寫 JavaScript 邏輯
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const today = new Date().toISOString().split('T')[0] // 抓今天日期
+
+const form = ref({
+  campus: '博愛校區',
+  department: '',
+  applicantName: '',
+  applicantEmail: '',
+  applyDate: today,
+  eventDate: '',
+  eventName: '',
+  supervisorName: '', 
+  supervisorEmail: '', 
+  notes: '',
+  guests: [
+    { plate: '', name: '', phone: '', startTime: '', endTime: '' }
+  ]
+})
+
+function addGuest() {
+  form.value.guests.push({ plate: '', name: '', phone: '', startTime: '', endTime: '' })
+}
+
+function removeGuest(index) {
+  if(form.value.guests.length > 1) {
+    form.value.guests.splice(index, 1)
+  }
+}
+
+function handleSubmit() {
+  if(!form.value.department || !form.value.applicantName || !form.value.eventDate) {
+    alert('請填寫申請單位、申請人姓名與活動日期！')
+    return
+  }
+
+  if(!form.value.guests[0].plate) {
+    alert('請至少填寫一位貴賓的車號！')
+    return
+  }
+
+  // some() 是只要有一筆資料符合條件就回傳 true
+  const isInvalidTime = form.value.guests.some(
+    g => g.startTime && g.endTime && g.endTime <= g.startTime
+  )
+  if(isInvalidTime) {
+    alert('離開時間必須晚於進入時間！')
+    return
+  }
+  
+  alert('申請已送出！')
+  router.push('/records')
+}
+
 </script>
 
 <template>
-  <div>
-    <h1>頁面建置中</h1>
-  </div>
+  <div class="apply-container">
+    <!-- 加上 @submit.prevent="handleSubmit" 防止送出表單時頁面重新整理 -->
+    <form @submit.prevent="handleSubmit" class="apply-form">
+      <div class="section-block">
+        <label class="section-title">停放校區選擇 (擇一)</label>
+        <div class="campus-group">
+          <button type="button" class="campus-btn" :class="{ active: form.campus === '博愛校區'}" @click="form.campus = '博愛校區'">
+            博愛校區
+          </button>
 
+          <button type="button" class="campus-btn" :class="{ active: form.campus === '天母校區'}" @click="form.campus = '天母校區'">
+            天母校區
+          </button>
+        </div>
+
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>申請單位</label>
+          <input v-model="form.department" type="text">
+        </div>
+        
+        <div class="form-group">
+          <label>申請人姓名</label>
+          <input v-model="form.applicantName" type="text">
+        </div>
+
+        <div class="form-group">
+          <label>申請人信箱 Email</label>
+          <input v-model="form.applicantEmail" type="email">
+        </div>
+
+        <div class="form-group">
+          <label>申請日期</label>
+          <input v-model="form.applyDate" type="date">
+        </div>
+
+        <div class="form-group">
+          <label>活動日期（請於二日前申請）</label>
+          <input v-model="form.eventDate" type="date">
+        </div>
+
+        <div class="form-group">
+          <label>活動名稱</label>
+          <input v-model="form.eventName" type="text">
+        </div>
+
+      </div>
+
+      <div class="section-block">
+        <div class="guest-header">
+          <div>
+            <span style="font-weight:700;">貴賓名單</span>
+            <p style="margin:2px 0 0; font-weight:700;">(本校採車牌辨識系統，請務必確認車號正確)</p>
+          </div>
+          <!-- 要寫 type="button" ，不然預設是 submit ，會跳轉頁面-->
+          <button class="add-guest-btn" type="button" @click="addGuest">新增貴賓 +</button>
+        </div>
+
+        <div class="guests-wrapper">
+          <div v-for="(guest, index) in form.guests" :key="index" class="guest-card">
+            <div class="guest-fields">
+              <div class="form-group">
+                <label>車號</label>
+                <input v-model="guest.plate" type="text"/>
+              </div>
+
+              <div class="form-group">
+                <label>姓名</label>
+                <input v-model="guest.name" type="text"/>
+              </div>
+
+              <div class="form-group">
+                <label>電話</label>
+                <input v-model="guest.phone" type="tel"/>
+              </div>
+
+              <div class="form-group">
+                <label>進入校區起訖時間</label>
+                <div class="time-range-inputs">
+                  <input v-model="guest.startTime" type="time"/>
+                  <span>～</span>
+                  <input v-model="guest.endTime" type="time"/>
+                </div>
+              </div>
+            </div>
+            <button v-if="form.guests.length > 1" type="button" class="delete-btn" @click="removeGuest(index)">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>申請單位主管</label>
+          <input v-model="form.supervisorName" type="text">
+        </div>
+        
+        <div class="form-group">
+          <label>單位主管 Email</label>
+          <input v-model="form.supervisorEmail" type="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>特殊備註事項 (選填)</label>
+        <textarea v-model="form.notes" rows="4"></textarea>
+      </div>
+
+      <div style="text-align: center;">
+        <button type="submit" class="submit-btn">確認送出並交由主管審核</button>
+      </div>
+
+    </form>
+  </div>
 </template>
 
 <style scoped>
-/* 這裡寫 CSS 樣式 */
+.apply-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 7px 20px;
+}
+
+.apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.campus-group { 
+  display: flex;
+  justify-content: center; 
+  gap: 40px; 
+  margin-top: 12px; 
+}
+
+.campus-btn, .submit-btn { 
+  padding: 12px 42px; 
+  border-radius: 14px; 
+  border: 2px solid transparent; 
+  background-color: #f3e6be; 
+  font-size: 16px; 
+  font-weight: 600; 
+  cursor: pointer; 
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1); 
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campus-btn.active, .submit-btn.active { 
+  background-color: #FFEFC1; 
+  border-color: #f0be33; 
+}
+
+.campus-btn:hover, .submit-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.campus-btn:active, .submit-btn:active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 36px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* 讓 textarea 跟 input 長得一樣 */
+input, textarea { 
+  width: 100%; 
+  box-sizing: border-box; 
+  background-color: #e6e6e6; 
+  border: none; 
+  border-radius: 10px; 
+  padding: 12px 14px; 
+  font-size: 15px; 
+  font-family: inherit;
+}
+
+.guest-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+
+.add-guest-btn {
+  background-color: #f3e6be;
+  border: none;
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-guest-btn:hover {
+  background-color: #e6d194;
+}
+
+.guests-wrapper {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guest-card {
+  position: relative;
+  background-color: #fdf7e7;
+  border-radius: 12px;
+  padding: 16px 50px 16px 18px;
+}
+
+.guest-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 28px;
+}
+
+.delete-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #ff6b6b;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-range-inputs input {
+  flex: 1;
+}
+
 </style>
