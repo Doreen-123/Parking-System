@@ -52,6 +52,7 @@ function handleSubmit() {
   }
 
   const saveRecords = JSON.parse(localStorage.getItem('parking_records') || '[]') // parse 是拿出來的時候會成 JS 陣列
+  const prefix = form.value.campus === '博愛校區'? 'A' : 'B'
   const newRecord = {
     id: 'A' + String(Math.floor(1000 + Math.random() * 9000)),
     ...form.value, // 把填的資料複製進來
