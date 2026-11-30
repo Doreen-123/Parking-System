@@ -50,6 +50,17 @@ function handleSubmit() {
     alert('離開時間必須晚於進入時間！')
     return
   }
+
+  const saveRecords = JSON.parse(localStorage.getItem('parking_records') || '[]') // parse 是拿出來的時候會成 JS 陣列
+  const newRecord = {
+    id: 'A' + String(Math.floor(1000 + Math.random() * 9000)),
+    ...form.value, // 把填的資料複製進來
+    status: '審核中' // 剛送出都是審核中
+  }
+
+  saveRecords.unshift(newRecord) // 把新資料塞到最前面，再存進去
+  localStorage.setItem('parking_records',JSON.stringify(saveRecords))
+
   
   alert('申請已送出！')
   router.push('/records')
