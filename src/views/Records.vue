@@ -21,7 +21,7 @@ const mockData = [
   },
   {
     id: 'A0002',
-    campus: '天母校區',
+    campus: '博愛校區',
     department: '總務處',
     applicantName: '王大明',
     applicantEmail: 'wang@utaipei.edu.tw',
@@ -39,7 +39,7 @@ const mockData = [
   },
   {
     id: 'B0001',
-    campus: '博愛校區',
+    campus: '天母校區',
     department: '計算機中心',
     applicantName: '陳大海',
     applicantEmail: 'chen@utaipei.edu.tw',
@@ -58,12 +58,22 @@ const mockData = [
 </script>
 
 <template>
-  <div>
-    <h1>頁面建置中</h1>
+  <div class="records-container">
+    <h1>申請紀錄</h1>
   </div>
 
 </template>
 
 <style scoped>
-/* 這裡寫 CSS 樣式 */
+.records-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 7px 20px;
+}
+
+h1 {
+  margin-top: 0;     
+  margin-bottom: 12px; 
+}
+
 </style>
