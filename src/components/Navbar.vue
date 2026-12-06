@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { ref } from 'vue'
 
 const router = useRouter()
 
@@ -13,6 +14,22 @@ const navItems = [
 function navigate(path) {
   router.push(path)
 }
+
+defineProps({
+  userName: {
+    type: String,
+    default: '王大明'
+  }
+})
+
+const emit = defineEmits(['logout'])
+const isMenuOpen = ref(false)
+
+const handleLogout = () => {
+  isMenuOpen.value = false
+  router.push('/login')
+}
+
 </script>
 
 <template>
@@ -39,9 +56,19 @@ function navigate(path) {
     </nav>
 
     <!-- 3. 右側：使用者資訊 -->
-    <div class="user-profile" @click="navigate('/admin')">
-      <span>👤 陳佳筠 ▼</span>
-    </div>
+     <div class="user-menu-wrapper">
+      <div class="user-profile" @click="isMenuOpen = !isMenuOpen">
+        <span>👤 {{ userName }} ▼</span>
+      </div>
+
+      <div v-if="isMenuOpen" class="dropdown-menu">
+        <button type="button" class="dropdown-item" @click="handleLogout">
+          登出
+        </button>
+
+      </div>
+     </div>
+    
   </header>
 </template>
 
@@ -113,5 +140,38 @@ function navigate(path) {
   font-weight: 600;
   color: #222;
   cursor: pointer;
+}
+
+.user-menu-wrapper {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 130%;
+  min-width: 110px;
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 6px;
+  z-index: 20;
+}
+
+.dropdown-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: #333333;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #f5f5f5;
 }
 </style>
