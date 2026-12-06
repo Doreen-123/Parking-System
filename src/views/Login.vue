@@ -4,7 +4,7 @@
 
 <template>
   <div>
-    <h1>頁面建置中</h1>
+    <h1>我是登入頁面</h1>
   </div>
 
 </template>
