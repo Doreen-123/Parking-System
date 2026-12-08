@@ -1,14 +1,112 @@
 <script setup>
-// 這裡寫 JavaScript 邏輯
+import { ref } from 'vue'
+
+const emit = defineEmits(['login-success'])
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const username = ref('')
+const password = ref('')
+
+const handleLogin = () => {
+  if(!username.value.trim() || !password.value.trim()) {
+    alert('請輸入正確帳號或密碼')
+    return 
+  }
+
+  router.push('/home')
+}
 </script>
 
 <template>
-  <div>
-    <h1>我是登入頁面</h1>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>臺北市立大學臨時停車申請系統</h1>
+      </div>
+
+      <form class="login-body" @submit.prevent="handleLogin">
+        <input type="text" v-model="username" class="login-input" placeholder="請輸入帳號"/>
+        <input type="password" v-model="password" class="login-input" placeholder="請輸入密碼"/>
+        <button type="submit" class="login-confirm">確認</button>
+      </form>
+    </div>
   </div>
 
 </template>
 
 <style scoped>
-/* 這裡寫 CSS 樣式 */
+.login-page {
+  min-height: 100vh;
+  background-color: #f3f2ec; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 520px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.login-header {
+  background-color: #b89422;
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.login-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.login-body {
+  padding: 44px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.login-input {
+  background-color: #e6e6e6;
+  border: none;
+  padding: 0 20px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 360px;
+  height: 58px;
+  font-size: 20px;
+  color: #222222;
+  text-align: center;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.login-confirm {
+  margin-top: 8px;
+  width: 96px;
+  height: 44px;
+  background-color: #b9dcff;
+  border: none;
+  border-radius: 22px;
+  font-size: 18px;
+  color: #111111;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.login-confirm:hover {
+  background-color: #a8c8e8;
+  opacity: 0.9;
+}
+
 </style>
