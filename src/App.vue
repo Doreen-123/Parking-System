@@ -1,10 +1,13 @@
 <script setup>
+import { useRoute } from 'vue-router'
 import Navbar from './components/Navbar.vue'
+
+const route = useRoute()
 </script>
 
 <template>
   <div class="app-container">
-    <Navbar />
+    <Navbar v-if="route.path !== '/login'" />
     <!-- 頁面切換內容呈現區 -->
     <main class="main-body">
       <router-view />
