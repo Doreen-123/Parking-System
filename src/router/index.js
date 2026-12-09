@@ -11,16 +11,33 @@ import Admin from '../views/Admin.vue'
 const routes = [
   { path: '/', redirect: '/home' }, 
   { path: '/login', name: 'Login', component: Login },
+
+  // 使用者看到的
   { path: '/home', name: 'Home', component: Home },
   { path: '/apply', name: 'Apply', component: Apply },
   { path: '/records', name: 'Records', component: Records },
   { path: '/status', name: 'Status', component: ParkingStatus },
+
+  // 審核者看到的
   { path: '/admin', name: 'Admin', component: Admin }
 ]
 
 const router = createRouter({
   history: createWebHashHistory(), // 避開 GitHub Pages 重新整理 404 錯誤
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const role = localStorage.getItem('role')
+
+  // 還沒登入，不能進去
+  if(to.meta.role && !role) {
+    next('login')
+  }else if(to.meta.role && to.meta.role !== role) {
+    next(role === 'admin' ? '/admin' : '/home')
+  }else {
+    next()
+  }
 })
 
 export default router
