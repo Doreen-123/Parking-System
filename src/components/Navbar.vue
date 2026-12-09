@@ -140,6 +140,7 @@ const handleLogout = () => {
   font-weight: 600;
   color: #222;
   cursor: pointer;
+  user-select: none; /* 原先按下去會有游標跑出來，加上這行就可以變不見 */
 }
 
 .user-menu-wrapper {
@@ -169,6 +170,7 @@ const handleLogout = () => {
   color: #333333;
   text-align: left;
   cursor: pointer;
+  user-select: none;
 }
 
 .dropdown-item:hover {

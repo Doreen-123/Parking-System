@@ -14,7 +14,31 @@ const handleLogin = () => {
     return 
   }
 
-  router.push('/home')
+  // 測試帳號，但正式專案不能這樣寫
+  const accounts = {
+    admin: {
+      password: 'admin',
+      role: 'admin'
+    },
+    user: {
+      password: 'user',
+      role: 'user'
+    }
+  }
+
+  const account = accounts[username.value.trim()]
+
+  if(account && account.password === password.value) {
+    localStorage.setItem('role', account.role)
+
+    if(account.role === 'admin') {
+      router.push('/admin')
+    } else {
+      router.push('/home')
+    }
+  } else {
+    alert('帳號或密碼錯誤！')
+  }
 }
 </script>
 
