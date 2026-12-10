@@ -88,10 +88,22 @@ onMounted(() => {
 
 const currentFilter = ref('全部')
 
-// computed 是會自動更新的過濾器
+// 權重去區分！！
+const statusOrder = {
+  '審核中': 1,
+  '已駁回': 2,
+  '審核通過': 3
+}
+
 const filterRecords = computed(() => {
-  if(currentFilter.value === '全部') return records.value
-  return records.value.filter(item => item.status === currentFilter.value)
+  const list = currentFilter.value === '全部'
+  ? records.value
+  : records.value.filter(item => item.status === currentFilter.value)
+
+  // 先用 [...list] 備份新陣列再排序，以免改壞原本的
+  return [...list].sort((a, b) => {
+    return (statusOrder[a.status] || 99) - (statusOrder[b.status] || 99)
+  })
 })
 
 // 詳細資訊彈窗
@@ -100,6 +112,52 @@ function openDetail(item) {
   selectedRecord.value = item
 }
 
+const approvedRecord = ref(null)
+function openApprove(item) {
+  approvedRecord.value = item
+}
+
+function confirmApprove() {
+  if (!approvedRecord.value) return
+  updateRecordStatus(approvedRecord.value.id, '審核通過')
+  approvedRecord.value = null
+}
+
+const rejectingRecord = ref(null)
+const rejectReason = ref('')
+
+function openReject(item) {
+  rejectingRecord.value = item
+  rejectReason.value = '' // 先清空
+}
+
+function confirmReject() {
+  if (!rejectingRecord.value) return
+  if (!rejectReason.value.trim()) {
+    alert('請填寫駁回原因！')
+    return
+  }
+  updateRecordStatus(rejectingRecord.value.id, '已駁回', rejectReason.value.trim())
+  rejectingRecord.value = null
+}
+
+function updateRecordStatus(targetId, newStatus, reason = '') {
+  const target = records.value.find(item => item.id === targetId)
+  if(target) {
+    target.status = newStatus
+    if(reason) {
+      target.rejectReason = reason
+    }
+
+    const saved = JSON.parse(localStorage.getItem('parking_records') || '[]')
+    const savedTarget = saved.find(item => item.id === targetId)
+    if (savedTarget) {
+      savedTarget.status = newStatus
+      if (reason) savedTarget.rejectReason = reason
+      localStorage.setItem('parking_records', JSON.stringify(saved))
+    }
+  }
+}
 
 </script>
 
@@ -149,8 +207,11 @@ function openDetail(item) {
 
             <td>
               <div class="action-buttons">
-                <button class="approved-btn" @click="openDetail(item)">通過</button>
-                <button class="rejected-btn" @click="openDetail(item)">駁回</button>
+                <button class="approved-btn" @click="openApprove(item)">通過</button>
+                <button class="rejected-btn" @click="openReject(item)">駁回</button>
+              </div>
+              <div v-if="item.status !== '審核中'" class="reviewed-tag">
+                （{{ item.status }}）
               </div>
             </td>
           </tr>
@@ -230,6 +291,42 @@ function openDetail(item) {
 
         <div class="modal-footer">
           <button class="btn" @click="selectedRecord = null">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 審核通過彈窗 -->
+   <div v-if="approvedRecord" class="modal" @click.self="approvedRecord = null">
+    <div class="modal-box confirm-modal">
+      <div class="modal-header">審核通過</div>
+      <div class="modal-body confirm-body">
+        <p class="confirm-text">確定通過此項申請？</p>
+        <div class="modal-footer">
+          <button class="btn-gray" @click="approvedRecord = null">取消</button>
+          <button class="btn-green" @click="confirmApprove">通過</button>
+        </div>
+      </div>
+    </div>
+   </div>
+
+   <!-- 駁回彈窗 -->
+  <div v-if="rejectingRecord" class="modal" @click.self="rejectingRecord = null">
+    <div class="modal-box confirm-modal">
+      <div class="modal-header">駁回申請</div>
+      <div class="modal-body confirm-body">
+        <p class="confirm-text">確定駁回此項申請？<br />
+          請填寫駁回原因
+        </p>
+        <textarea
+          v-model="rejectReason"
+          class="reject-textarea"
+          rows="4"
+          placeholder="請輸入駁回原因..."
+        ></textarea>
+        <div class="modal-footer">
+          <button class="btn-gray" @click="rejectingRecord = null">取消</button>
+          <button class="btn-red" @click="confirmReject">駁回</button>
         </div>
       </div>
     </div>
@@ -343,7 +440,10 @@ h1 {
 }
 
 .action-btn:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  background-color: #f0f0f0;
+  border-radius: 5px;
+  padding: 2px;
 }
 
 .modal {
@@ -469,5 +569,53 @@ h1 {
 }
 .btn-red:hover {
   background-color: #ff6b6b;
+}
+
+.reviewed-tag {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555555;
+}
+
+.confirm-modal {
+  width: 420px;
+}
+
+.confirm-body {
+  text-align: center;
+  padding: 24px 28px 22px;
+}
+
+.reject-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #e6e6e6;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  resize: none;
+  margin-bottom: 8px;
+}
+
+.reject-textarea:focus {
+  outline: 2px solid #cfa028;
+  background-color: #f5f5f5;
+}
+
+.btn-green {
+  border: none;
+  border-radius: 50px;
+  padding: 6px 26px;
+  font-size: 15px;
+  font-weight: 700;
+  background-color: #9be89d;
+  cursor: pointer;
+}
+
+.btn-green:hover {
+  background-color: #82db85;
 }
 </style>
