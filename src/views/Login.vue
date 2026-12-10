@@ -52,6 +52,10 @@ const handleLogin = () => {
       <form class="login-body" @submit.prevent="handleLogin">
         <input type="text" v-model="username" class="login-input" placeholder="請輸入帳號"/>
         <input type="password" v-model="password" class="login-input" placeholder="請輸入密碼"/>
+        <ul>
+          <li class="note">審核者帳號密碼：admin/admin</li>
+          <li class="note">使用者帳號密碼：user/user</li>
+        </ul>
         <button type="submit" class="login-confirm">確認</button>
       </form>
     </div>
@@ -93,11 +97,11 @@ const handleLogin = () => {
 }
 
 .login-body {
-  padding: 44px 36px 40px;
+  padding: 38px 36px 35px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: 25px;
 }
 
 .login-input {
@@ -115,8 +119,18 @@ const handleLogin = () => {
   outline: none;
 }
 
+.note {
+  line-height: 1.1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+  list-style: none;
+  color: #535353;
+}
+
 .login-confirm {
-  margin-top: 8px;
+  margin-top: 2px;
   width: 96px;
   height: 44px;
   background-color: #b9dcff;
