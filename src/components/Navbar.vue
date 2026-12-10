@@ -1,8 +1,9 @@
 <script setup>
-import { useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
 
 const router = useRouter()
+const route = useRoute()
 
 const navItems = [
   { path: '/home', label: '首頁' },
@@ -15,7 +16,7 @@ function navigate(path) {
   router.push(path)
 }
 
-defineProps({
+const props = defineProps({
   userName: {
     type: String,
     default: '王大明'
@@ -27,60 +28,75 @@ const isMenuOpen = ref(false)
 
 const handleLogout = () => {
   isMenuOpen.value = false
+  localStorage.removeItem('role')
   router.push('/login')
 }
+
+// 去存瀏覽器登入的身分
+const role = computed(() => {
+  route.path
+  return localStorage.getItem('role')
+})
+
+const displayName = computed(() => {
+  return role.value === 'admin' ? '審核者' : props.userName
+})
 
 </script>
 
 <template>
   <header class="navbar">
-    <!-- 1. 左側：Logo 與標題 -->
-    <div class="brand" @click="navigate('/home')" style="cursor: pointer;">
-      <img src="../assets/ut_image.png" alt="北市大校徽" class="ut-image">
-      <div class="title-text">
-        <span class="sub">臺北市立大學</span>
-        <span class="main">臨時停車申請系統</span>
+    <div class="navbar-inner" :class="{ 'is-admin': role === 'admin'}">
+      <div class="brand" @click="navigate(role === 'admin' ? '/admin' : '/home')" style="cursor: pointer;">
+        <img src="../assets/ut_image.png" alt="北市大校徽" class="ut-image">
+        <div class="title-text">
+          <span class="sub">臺北市立大學</span>
+          <span class="main">臨時停車申請系統</span>
+        </div>
       </div>
-    </div>
 
-    <!-- 2. 中間：導覽選單（置中） -->
-    <nav class="nav-links">
-      <button 
-        v-for="item in navItems" 
-        :key="item.path" 
-        class="nav-btn"
-        @click="navigate(item.path)"
-      >
-        {{ item.label }}
-      </button>
-    </nav>
+      <nav v-if="role === 'user'" class="nav-links">
+        <button 
+          v-for="item in navItems" 
+          :key="item.path" 
+          class="nav-btn"
+          @click="navigate(item.path)"
+        >
+          {{ item.label }}
+        </button>
+      </nav>
 
-    <!-- 3. 右側：使用者資訊 -->
      <div class="user-menu-wrapper">
       <div class="user-profile" @click="isMenuOpen = !isMenuOpen">
-        <span>👤 {{ userName }} ▼</span>
+        <span>👤 {{ displayName }} ▼</span>
       </div>
 
       <div v-if="isMenuOpen" class="dropdown-menu">
         <button type="button" class="dropdown-item" @click="handleLogout">
           登出
         </button>
-
       </div>
      </div>
-    
+    </div>
   </header>
 </template>
 
 <style scoped>
 .navbar {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+.navbar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
   margin: 0 auto;       
   padding: 16px 20px;     
-  background-color: #ffffff;
+}
+
+.navbar-inner.is-admin {
+  max-width: 980px;
 }
 
 .brand {
@@ -88,6 +104,7 @@ const handleLogout = () => {
   align-items: center;
   gap: 12px;
 }
+
 
 .ut-image {
   max-width: 60px;

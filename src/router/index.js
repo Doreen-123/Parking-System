@@ -9,17 +9,17 @@ import ParkingStatus from '../views/ParkingStatus.vue'
 import Admin from '../views/Admin.vue'
 
 const routes = [
-  { path: '/', redirect: '/home' }, 
+  { path: '/', redirect: '/login' }, 
   { path: '/login', name: 'Login', component: Login },
 
   // 使用者看到的
-  { path: '/home', name: 'Home', component: Home },
-  { path: '/apply', name: 'Apply', component: Apply },
-  { path: '/records', name: 'Records', component: Records },
-  { path: '/status', name: 'Status', component: ParkingStatus },
+  { path: '/home', name: 'Home', component: Home, meta: { role: 'user'} },
+  { path: '/apply', name: 'Apply', component: Apply, meta: { role: 'user'} },
+  { path: '/records', name: 'Records', component: Records, meta: { role: 'user'} },
+  { path: '/status', name: 'Status', component: ParkingStatus, meta: { role: 'user'} },
 
   // 審核者看到的
-  { path: '/admin', name: 'Admin', component: Admin }
+  { path: '/admin', name: 'Admin', component: Admin, meta: { role: 'admin'} }
 ]
 
 const router = createRouter({
@@ -32,8 +32,10 @@ router.beforeEach((to, from, next) => {
 
   // 還沒登入，不能進去
   if(to.meta.role && !role) {
-    next('login')
+    next('/login')
   }else if(to.meta.role && to.meta.role !== role) {
+    next(role === 'admin' ? '/admin' : '/home')
+  }else if(to.path === '/login' && role) {
     next(role === 'admin' ? '/admin' : '/home')
   }else {
     next()
