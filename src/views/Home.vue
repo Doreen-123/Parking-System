@@ -89,4 +89,30 @@ h1 {
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
 }
 
+@media (max-width: 768px) {
+  .rules-container {
+    padding: 10px 16px;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .rules-list p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .home-btn {
+    width: 100%;
+    max-width: 300px;
+    justify-content: center;
+    padding: 12px 20px;
+    font-size: 15px;
+    margin: 28px auto 16px;
+  }
+}
+
 </style>
