@@ -534,4 +534,99 @@ h1 {
 .btn-red:hover {
   background-color: #ff6b6b;
 }
+
+@media (max-width: 840px) {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .records-table {
+    min-width: 720px;
+  }
+
+  .records-table th,
+  .records-table td {
+    padding: 12px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 680px) {
+  .records-container {
+    padding: 10px 14px 28px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .filter-box {
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .filter-btn {
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .detail-information {
+    min-width: 0;
+    border-radius: 14px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .detail-guests-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+  }
+
+  .delete-body {
+    padding: 20px 16px;
+  }
+
+  .confirm-text {
+    font-size: 16px;
+  }
+}
+
+/* 要加這些是因為 "已駁回" 會掉下去一行 */
+@media (max-width: 480px) {
+  .filter-box {
+    gap: 3px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .filter-box span {
+    white-space: nowrap;
+  }
+
+  .filter-btn {
+    padding: 3px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
 </style>

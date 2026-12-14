@@ -355,7 +355,6 @@ input, textarea {
     font-size: 18px;
   }
 
-  /* 1. 校區選擇按鈕：縮小間距並平均分配寬度 */
   .campus-group {
     gap: 14px;
   }
@@ -366,14 +365,12 @@ input, textarea {
     font-size: 15px;
   }
 
-  /* 2. 基本資料與貴賓欄位改為單欄，避免日期和輸入框被壓扁 */
   .form-grid,
   .guest-fields {
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  /* 3. 貴賓名單標題列：窄螢幕時允許「新增貴賓 +」自動換行 */
   .guest-header {
     flex-wrap: wrap;
     align-items: center;
@@ -384,7 +381,6 @@ input, textarea {
     padding: 12px;
   }
 
-  /* 4. 貴賓卡片：把垃圾桶移到右上角，把右側空間還給輸入框 */
   .guest-card {
     padding: 16px 14px;
   }
