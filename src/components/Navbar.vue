@@ -83,8 +83,12 @@ const displayName = computed(() => {
 
 <style scoped>
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   width: 100%;
   background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); 
 }
 
 .navbar-inner {
@@ -118,13 +122,13 @@ const displayName = computed(() => {
 .title-text .sub {
   font-size: 16px;
   font-weight: 600;
-  color: #222;
+  color: #000000;
 }
 
 .title-text .main {
   font-size: 18px;
   font-weight: bold;
-  color: #111;
+  color: #000000;
 }
 
 /* 讓 nav-links 佔據中間空間並置中 */
@@ -141,7 +145,7 @@ const displayName = computed(() => {
   border: none;
   font-size: 16px;
   font-weight: 500;
-  color: #333;
+  color: #000000;
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 4px;
@@ -192,5 +196,97 @@ const displayName = computed(() => {
 
 .dropdown-item:hover {
   background-color: #f5f5f5;
+}
+
+@media (max-width: 768px) {
+  .navbar-inner {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .ut-image {
+    max-width: 40px;
+  }
+
+  .title-text .sub {
+    font-size: 12px;
+  }
+
+  .title-text .main {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    gap: 4px;
+  }
+
+  .nav-btn {
+    font-size: 13px;
+    padding: 4px 6px;
+    white-space: nowrap;
+  }
+
+  .user-profile {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 510px) {
+  /* order 是幫每個區域發號碼牌 */
+
+  .navbar-inner {
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    box-sizing: border-box;
+    padding: 6px 16px;
+  }
+
+  .brand {
+    order: 1;
+    gap: 8px;
+  }
+
+  .ut-image {
+    max-width: 45px;
+  }
+
+  .title-text .sub {
+    font-size: 13px;
+  }
+
+  .title-text .main {
+    font-size: 15px;
+  }
+
+  .user-menu-wrapper {
+    order: 2;
+  }
+
+  .user-profile {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    order: 3;
+    flex: none;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid #eee;
+    gap: 12px;
+
+  }
+
+  .nav-btn {
+    font-size: 14px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
 }
 </style>
