@@ -235,11 +235,7 @@ function handleSubmit() {
 .campus-btn:hover, .submit-btn:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
-}
-
-.campus-btn:active, .submit-btn:active {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  background-color: #f7df94;
 }
 
 .form-grid {
