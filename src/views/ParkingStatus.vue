@@ -226,4 +226,31 @@ function randomizeParking() {
   font-size: 14px;
   line-height: 1.4;
 }
+
+@media (max-width: 710px) {
+  .parking-container {
+    padding: 10px 16px 28px;
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+  }
+
+  .random-btn {
+    white-space: nowrap;
+  }
+
+  .campus-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .campus-panel {
+    padding: 16px;
+  }
+
+  .information-list {
+    text-align: center;
+  }
+}
 </style>

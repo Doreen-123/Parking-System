@@ -407,7 +407,10 @@ h1 {
 }
 
 .action-btn:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  background-color: #f0f0f0;
+  border-radius: 5px;
+  padding: 2px;
 }
 
 .modal {
