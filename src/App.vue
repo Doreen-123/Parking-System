@@ -21,6 +21,7 @@ body {
   padding: 0;
   background-color: #F4F2EE; 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
 }
 .main-body {
   max-width: 1080px;

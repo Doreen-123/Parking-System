@@ -14,7 +14,31 @@ const handleLogin = () => {
     return 
   }
 
-  router.push('/home')
+  // 測試帳號，但正式專案不能這樣寫
+  const accounts = {
+    admin: {
+      password: 'admin',
+      role: 'admin'
+    },
+    user: {
+      password: 'user',
+      role: 'user'
+    }
+  }
+
+  const account = accounts[username.value.trim()]
+
+  if(account && account.password === password.value) {
+    localStorage.setItem('role', account.role)
+
+    if(account.role === 'admin') {
+      router.push('/admin')
+    } else {
+      router.push('/home')
+    }
+  } else {
+    alert('帳號或密碼錯誤！')
+  }
 }
 </script>
 
@@ -28,6 +52,10 @@ const handleLogin = () => {
       <form class="login-body" @submit.prevent="handleLogin">
         <input type="text" v-model="username" class="login-input" placeholder="請輸入帳號"/>
         <input type="password" v-model="password" class="login-input" placeholder="請輸入密碼"/>
+        <div class="note-box">
+          <p class="note">審核者帳號密碼：admin/admin</p>
+          <p class="note">使用者帳號密碼：user/user</p>
+        </div>
         <button type="submit" class="login-confirm">確認</button>
       </form>
     </div>
@@ -69,11 +97,11 @@ const handleLogin = () => {
 }
 
 .login-body {
-  padding: 44px 36px 40px;
+  padding: 30px 36px 38px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: 25px;
 }
 
 .login-input {
@@ -91,8 +119,24 @@ const handleLogin = () => {
   outline: none;
 }
 
+.note-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note {
+  line-height: 1.2;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+  justify-content: center;
+  color: #535353;
+}
+
 .login-confirm {
-  margin-top: 8px;
+  margin-top: 2px;
   width: 96px;
   height: 44px;
   background-color: #b9dcff;
