@@ -618,4 +618,56 @@ h1 {
 .btn-green:hover {
   background-color: #82db85;
 }
+
+@media (max-width: 906px) {
+  .records-container {
+    padding: 10px 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .table-wrapper {
+    overflow-x: auto; /* 改為左右可以滑動 */
+  }
+
+  .records-table {
+    min-width: 720px;
+  }
+
+  .records-table th,
+  .records-table td {
+    padding: 12px 8px;
+    font-size: 14px;
+    white-space: nowrap; /* 避免文字被擠到一個字一行 */
+  }
+
+  /* 變單欄 */
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .detail-information {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .detail-guests-box {
+    grid-template-columns: 1fr; /* 一個一行 */
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+  }
+
+  .confirm-body {
+    padding: 20px 18px;
+  }
+
+  .confirm-text {
+    font-size: 16px;
+  }
+}
 </style>
