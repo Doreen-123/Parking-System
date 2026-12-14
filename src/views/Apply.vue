@@ -240,7 +240,7 @@ function handleSubmit() {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 改用這個，視覺看起來才會較平衡 */
   gap: 20px 36px;
 }
 
@@ -302,7 +302,7 @@ input, textarea {
 
 .guest-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: 14px 28px;
 }
 
@@ -330,6 +330,94 @@ input, textarea {
 
 .time-range-inputs input {
   flex: 1;
+  min-width: 0;
+}
+
+/* 防止暴衝 */
+.apply-container,
+.guests-wrapper,
+.guest-card,
+.form-group {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+@media (max-width: 650px) {
+  .apply-container {
+    padding: 10px 14px 28px;
+  }
+
+  .apply-form {
+    gap: 18px;
+  }
+
+  .section-title {
+    font-size: 18px;
+  }
+
+  /* 1. 校區選擇按鈕：縮小間距並平均分配寬度 */
+  .campus-group {
+    gap: 14px;
+  }
+
+  .campus-btn {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+
+  /* 2. 基本資料與貴賓欄位改為單欄，避免日期和輸入框被壓扁 */
+  .form-grid,
+  .guest-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* 3. 貴賓名單標題列：窄螢幕時允許「新增貴賓 +」自動換行 */
+  .guest-header {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guests-wrapper {
+    padding: 12px;
+  }
+
+  /* 4. 貴賓卡片：把垃圾桶移到右上角，把右側空間還給輸入框 */
+  .guest-card {
+    padding: 16px 14px;
+  }
+
+  .delete-btn {
+    top: 12px;
+    right: 12px;
+    transform: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .time-range-inputs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .time-range-inputs span {
+    text-align: center;
+    line-height: 1;
+  }
+
+  .time-range-inputs input {
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 15px;
+  }
 }
 
 </style>
