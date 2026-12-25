@@ -80,6 +80,26 @@ const minEventDate = computed(() => {
   return formatDate(target)
 })
 
+// 檢查臺灣常見車牌格式
+function isValidPlate(plate) {
+  const normalized = plate.trim().toUpperCase()
+  const patterns = [
+    /^[A-HJ-NP-Z]{3}-?\d{4}$/,                                // 新式 7 碼
+    /^([A-HJ-NP-Z]{2}|[A-HJ-NP-Z]\d|\d[A-HJ-NP-Z])-?\d{4}$/,  // 舊式 6 碼汽車（如 AB-1234、A1-2345）
+    /^\d{4}-?([A-HJ-NP-Z]{2}|[A-HJ-NP-Z]\d|\d[A-HJ-NP-Z])$/,  // 舊式 6 碼汽車（如 1234-AB、1234-A1）
+    /^([A-HJ-NP-Z]{3}-?\d{3}|\d{3}-?[A-HJ-NP-Z]{3})$/         // 舊式 6 碼機車（如 ABC-123、123-ABC）
+  ]
+  return patterns.some(regex => regex.test(normalized))
+}
+
+// 檢查臺灣常見電話格式
+function isValidTaiwanPhone(phone) {
+  const cleaned = phone.trim().replace(/[\s\-()]/g, '')
+  const mobileRegex = /^09\d{8}$/
+  const landlineRegex = /^0[2-8]\d{7,8}$/
+  return mobileRegex.test(cleaned) || landlineRegex.test(cleaned)
+}
+
 
 function addGuest() {
   form.value.guests.push({ plate: '', name: '', phone: '', startTime: '', endTime: '' })
@@ -107,9 +127,26 @@ function handleSubmit() {
     return
   }
 
-  if(!form.value.guests[0].plate) {
-    alert('請至少填寫一位貴賓的車號！')
-    return
+  // 檢查每位貴賓的車號與電話
+  for (let i = 0; i < form.value.guests.length; i++) {
+    const guest = form.value.guests[i]
+    const plate = guest.plate.trim()
+    const phone = guest.phone.trim()
+
+    if (!plate) {
+      alert(`請填寫第 ${i + 1} 位貴賓的車號！`)
+      return
+    }
+
+    if (!isValidPlate(plate)) {
+      alert(`第 ${i + 1} 位貴賓的車號「${plate}」格式不正確！\n範例：ABC-1234、AB-1234、1234-AB`)
+      return
+    }
+
+    if (phone && !isValidTaiwanPhone(phone)) {
+      alert(`第 ${i + 1} 位貴賓的電話「${phone}」格式不正確！\n範例：0912-345-678 或 02-2311-3040`)
+      return
+    }
   }
 
   // some() 是只要有一筆資料符合條件就回傳 true
@@ -121,12 +158,19 @@ function handleSubmit() {
     return
   }
 
-  const saveRecords = JSON.parse(localStorage.getItem('parking_records') || '[]') // parse 是拿出來的時候會成 JS 陣列
+  const saveRecords = JSON.parse(localStorage.getItem('parking_records') || '[]') 
   const prefix = form.value.campus === '博愛校區'? 'A' : 'B'
+  const normalizedGuests = form.value.guests.map(g => ({
+    ...g,
+    plate: g.plate.trim().toUpperCase(),
+    phone: g.phone.trim()
+  }))
+
   const newRecord = {
     id: prefix + String(Math.floor(1000 + Math.random() * 9000)),
-    ...form.value, // 把填的資料複製進來
-    status: '審核中' // 剛送出都是審核中
+    ...form.value, 
+    guests: normalizedGuests, 
+    status: '審核中'
   }
 
   saveRecords.unshift(newRecord) // 把新資料塞到最前面，再存進去
