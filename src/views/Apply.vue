@@ -1,9 +1,18 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const today = new Date().toISOString().split('T')[0] // 抓今天日期
+
+// 改用下面的，如果用 toISOString() 會差一天
+function formatDate(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const today = formatDate(new Date()) // 抓今天日期
 
 const form = ref({
   campus: '博愛校區',
@@ -21,6 +30,57 @@ const form = ref({
   ]
 })
 
+// 國定假日與補假清單（依行政院人事行政總處 115、116 年辦公日曆表核對）
+const holidays = [
+  '2026-12-25',
+  '2027-01-01',
+  '2027-02-04', 
+  '2027-02-05', 
+  '2027-02-06', 
+  '2027-02-07', 
+  '2027-02-08', 
+  '2027-02-09', 
+  '2027-02-10', 
+  '2027-02-28', 
+  '2027-03-01', 
+  '2027-04-04', 
+  '2027-04-05', 
+  '2027-04-06', 
+  '2027-04-30', 
+  '2027-05-01',
+  '2027-06-09', 
+  '2027-09-15', 
+  '2027-09-28', 
+  '2027-10-10', 
+  '2027-10-11',
+  '2027-10-25', 
+  '2027-12-24', 
+  '2027-12-25', 
+  '2027-12-31',  
+]
+
+function isHoliday(date) {
+  const day = date.getDay() // 0 = 週日, 6 = 週六
+  return day === 0 || day === 6 || holidays.includes(formatDate(date))
+}
+
+// 申請日期 + 2
+const minEventDate = computed(() => {
+  if (!form.value.applyDate) return ''
+  const [y, m, d] = form.value.applyDate.split('-').map(Number)
+  const target = new Date(y, m - 1, d)
+
+  let workDays = 0
+  while (workDays < 2) {
+    target.setDate(target.getDate() + 1)
+    if (!isHoliday(target)) {
+      workDays++
+    }
+  }
+  return formatDate(target)
+})
+
+
 function addGuest() {
   form.value.guests.push({ plate: '', name: '', phone: '', startTime: '', endTime: '' })
 }
@@ -34,6 +94,16 @@ function removeGuest(index) {
 function handleSubmit() {
   if(!form.value.department || !form.value.applicantName || !form.value.eventDate) {
     alert('請填寫申請單位、申請人姓名與活動日期！')
+    return
+  }
+
+  if (!form.value.applyDate) {
+    alert('請填寫申請日期！')
+    return
+  }
+
+  if (form.value.eventDate < minEventDate.value) {
+    alert(`申請期限為活動 2 日前提出（扣除例假日），最早可選日期為 ${minEventDate.value}！`)
     return
   }
 
@@ -105,12 +175,12 @@ function handleSubmit() {
 
         <div class="form-group">
           <label>申請日期</label>
-          <input v-model="form.applyDate" type="date">
+          <input v-model="form.applyDate" type="date" disabled>
         </div>
 
         <div class="form-group">
-          <label>活動日期（請於二日前申請）</label>
-          <input v-model="form.eventDate" type="date">
+          <label>活動日期（請於 2 個工作日前申請）</label>
+          <input v-model="form.eventDate" type="date" :min="minEventDate">
         </div>
 
         <div class="form-group">
@@ -341,6 +411,12 @@ input, textarea {
   box-sizing: border-box;
   max-width: 100%;
 }
+
+/* 加上一個不可編輯的感覺 */
+input:disabled {
+  color: #666;
+  cursor: not-allowed;
+} 
 
 @media (max-width: 650px) {
   .apply-container {
