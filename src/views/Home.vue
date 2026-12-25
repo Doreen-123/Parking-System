@@ -21,6 +21,7 @@ function goToApply() {
       <p>(六) 本停車場僅提供車位停放，對車輛及車內物品不負保管責任；若因地震、颱風等天災或不可抗力因素造成車輛損壞及遺失，本校概不負責。</p>
     </div>
     
+    
     <button class="home-btn" @click="goToApply">
       同意以上規則，開始申請借用
     </button>
