@@ -660,6 +660,11 @@ input, textarea {
   max-width: 100%;
 }
 
+.csv-btn,
+.add-guest-btn {
+  white-space: nowrap;
+}
+
 /* 加上一個不可編輯的感覺 */
 input:disabled {
   color: #666;
