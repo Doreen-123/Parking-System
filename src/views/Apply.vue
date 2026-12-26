@@ -111,6 +111,170 @@ function removeGuest(index) {
   }
 }
 
+const csvInput = ref(null)
+
+function triggerCsvUpload() {
+  csvInput.value?.click()
+}
+
+// 加上 \uFEFF 讓 Excel 開啟中文不會亂碼
+function downloadCsvTemplate() {
+  const content =
+    '\uFEFF車號,姓名,電話,進入時間,離開時間\r\n' +
+    'ABC-1234,王小明,0912-345-678,09:00,12:00\r\n' +
+    'AB-5678,陳小美,02-2311-3040,10:00,15:00'
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '貴賓名單範本.csv'
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function parseCsvLine(line) {
+  const result = []
+  let current = ''
+  let inQuotes = false
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i]
+    if (char === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"'
+        i++
+      } else {
+        inQuotes = !inQuotes
+      }
+    } else if (char === ',' && !inQuotes) {
+      result.push(current.trim())
+      current = ''
+    } else {
+      current += char
+    }
+  }
+  result.push(current.trim())
+  return result
+}
+
+function normalizeTime(value) {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
+  if (!match) return ''
+  const hour = match[1].padStart(2, '0')
+  const minute = match[2]
+  if (Number(hour) > 23 || Number(minute) > 59) return ''
+  return `${hour}:${minute}`
+}
+
+async function handleCsvUpload(event) {
+  const input = event.target
+  const file = input.files?.[0]
+  if (!file) return
+
+  try {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      alert('請選擇 .csv 格式的檔案！')
+      return
+    }
+
+    // 先用 UTF-8 解碼，如果出現亂碼字元就改用 Big5
+    const buffer = await file.arrayBuffer()
+    let text = new TextDecoder('utf-8').decode(buffer)
+    if (text.includes('\uFFFD')) {
+      text = new TextDecoder('big5').decode(buffer)
+    }
+    text = text.replace(/^\uFEFF/, '') 
+
+    const lines = text.split(/\r\n|\n|\r/).filter(line => line.trim() !== '')
+    if (lines.length === 0) {
+      alert('CSV 檔案是空的！')
+      return
+    }
+
+    const firstRow = parseCsvLine(lines[0])
+    const firstCell = (firstRow[0] || '').toLowerCase()
+    const hasHeader =
+      firstCell.includes('車號') ||
+      firstCell.includes('車牌') ||
+      firstCell === 'plate'
+
+    const dataLines = hasHeader ? lines.slice(1) : lines
+    const importedGuests = []
+    const warnings = []
+
+    dataLines.forEach((line, idx) => {
+      const rowNumber = hasHeader ? idx + 2 : idx + 1
+      const cols = parseCsvLine(line)
+      if (cols.every(col => col === '')) return
+
+      const [rawPlate = '', rawName = '', rawPhone = '', rawStart = '', rawEnd = ''] = cols
+      const plate = rawPlate.toUpperCase()
+      const name = rawName
+      const phone = rawPhone
+      const startTime = normalizeTime(rawStart)
+      const endTime = normalizeTime(rawEnd)
+
+      if (!plate) {
+        warnings.push(`第 ${rowNumber} 列缺少車號`)
+      } else if (!isValidPlate(plate)) {
+        warnings.push(`第 ${rowNumber} 列車號「${plate}」格式不正確`)
+      }
+
+      if (phone && !isValidTaiwanPhone(phone)) {
+        warnings.push(`第 ${rowNumber} 列電話「${phone}」格式不正確`)
+      }
+
+      if (rawStart && !startTime) {
+        warnings.push(`第 ${rowNumber} 列進入時間「${rawStart}」格式不正確`)
+      }
+
+      if (rawEnd && !endTime) {
+        warnings.push(`第 ${rowNumber} 列離開時間「${rawEnd}」格式不正確`)
+      }
+
+      if (startTime && endTime && endTime <= startTime) {
+        warnings.push(`第 ${rowNumber} 列離開時間須晚於進入時間`)
+      }
+
+      importedGuests.push({ plate, name, phone, startTime, endTime })
+    })
+
+    if (importedGuests.length === 0) {
+      alert('沒有可匯入的貴賓資料，請確認檔案內容！')
+      return
+    }
+
+    const hasOnlyEmptyRow =
+      form.value.guests.length === 1 &&
+      !form.value.guests[0].plate.trim() &&
+      !form.value.guests[0].name.trim() &&
+      !form.value.guests[0].phone.trim() &&
+      !form.value.guests[0].startTime &&
+      !form.value.guests[0].endTime
+
+    if (hasOnlyEmptyRow) {
+      form.value.guests = importedGuests
+    } else {
+      form.value.guests.push(...importedGuests)
+    }
+
+    if (warnings.length > 0) {
+      alert(
+        `已匯入 ${importedGuests.length} 筆貴賓資料，但以下資料請在下方卡片修正：\n- ${warnings.join('\n- ')}`
+      )
+    } else {
+      alert(`成功匯入 ${importedGuests.length} 筆貴賓資料！`)
+    }
+  } catch (error) {
+    console.error(error)
+    alert('讀取 CSV 檔案失敗，請確認檔案格式是否正確！')
+  } finally {
+    input.value = '' 
+  }
+}
+
 function handleSubmit() {
   if(!form.value.department || !form.value.applicantName || !form.value.eventDate) {
     alert('請填寫申請單位、申請人姓名與活動日期！')
@@ -236,12 +400,24 @@ function handleSubmit() {
 
       <div class="section-block">
         <div class="guest-header">
-          <div>
-            <span style="font-weight:700;">貴賓名單</span>
-            <p style="margin:2px 0 0; font-weight:700;">(本校採車牌辨識系統，請務必確認車號正確)</p>
-          </div>
-          <!-- 要寫 type="button" ，不然預設是 submit ，會跳轉頁面-->
+        <div>
+          <span style="font-weight:700;">貴賓名單</span>
+          <p style="margin:2px 0 0; font-weight:700;">(本校採車牌辨識系統，請務必確認車號正確)</p>
+        </div>
+
+        <div class="guest-actions">
+          <input
+            ref="csvInput"
+            type="file"
+            accept=".csv,text/csv"
+            class="hidden-file-input"
+            @change="handleCsvUpload"
+          />
+          <button class="csv-btn" type="button" @click="downloadCsvTemplate">下載範本</button>
+          <button class="csv-btn" type="button" @click="triggerCsvUpload">匯入 CSV</button>
+          <!-- 要寫 type="button" ，不然預設是 submit ，會跳轉頁面 -->
           <button class="add-guest-btn" type="button" @click="addGuest">新增貴賓 +</button>
+        </div>
         </div>
 
         <div class="guests-wrapper">
@@ -381,6 +557,8 @@ input, textarea {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  flex-wrap: wrap; 
+  gap: 8px;
   margin-bottom: 10px;
 }
 
@@ -396,6 +574,32 @@ input, textarea {
 
 .add-guest-btn:hover {
   background-color: #e6d194;
+}
+
+.guest-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.csv-btn {
+  background-color: #ffffff;
+  border: 1.5px solid #e6d194;
+  border-radius: 50px;
+  padding: 5px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+}
+
+.csv-btn:hover {
+  background-color: #fdf7e7;
 }
 
 .guests-wrapper {
@@ -495,6 +699,11 @@ input:disabled {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+
+  .guest-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .guests-wrapper {
