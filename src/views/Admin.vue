@@ -56,7 +56,7 @@ const mockData = [
   },
   {
     id: 'B0002',
-    campus: '博愛校區',
+    campus: '天母校區',
     department: '總務處',
     applicantName: '王大明',
     applicantEmail: 'wang@utaipei.edu.tw',
